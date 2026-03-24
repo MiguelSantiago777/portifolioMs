@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Miguel Santiago — Analista de Dados</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080c14;
+    --bg2: #0d1320;
+    --bg3: #111929;
+    --accent: #00d4ff;
+    --accent2: #0085ff;
+    --accent3: #00ff9d;
+    --text: #e8edf5;
+    --muted: #6b7a99;
+    --border: rgba(0,212,255,0.12);
+    --glow: 0 0 30px rgba(0,212,255,0.15);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--accent2); border-radius: 2px; }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 4rem;
+    background: rgba(8,12,20,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1rem; font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+  }
+  .nav-logo span { color: var(--text); }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem; font-weight: 400;
+    color: var(--muted); text-decoration: none;
+    letter-spacing: 0.05em; text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* ─── HERO ─── */
+  #hero {
+    min-height: 100vh;
+    display: grid; place-items: center;
+    padding: 8rem 4rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridPan 20s linear infinite;
+  }
+  @keyframes gridPan { to { background-position: 60px 60px; } }
+  .hero-blob {
+    position: absolute;
+    width: 700px; height: 700px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,133,255,0.1) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    animation: pulse 6s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { transform: translate(-50%,-50%) scale(1); } 50% { transform: translate(-50%,-50%) scale(1.1); } }
+
+  .hero-content { position: relative; z-index: 1; max-width: 900px; }
+  .hero-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem; color: var(--accent); letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    opacity: 0; animation: fadeUp 0.6s 0.2s ease forwards;
+  }
+  .hero-tag::before { content: '$ '; color: var(--accent3); }
+  .hero-name {
+    font-size: clamp(3.5rem, 8vw, 7rem);
+    font-weight: 800; line-height: 0.95;
+    letter-spacing: -0.03em;
+    margin-bottom: 1rem;
+    opacity: 0; animation: fadeUp 0.6s 0.4s ease forwards;
+  }
+  .hero-name .first { color: var(--text); }
+  .hero-name .last {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero-role {
+    font-size: 1.15rem; font-weight: 300; color: var(--muted);
+    margin-bottom: 2.5rem;
+    opacity: 0; animation: fadeUp 0.6s 0.6s ease forwards;
+  }
+  .hero-role strong { color: var(--text); font-weight: 600; }
+
+  .hero-ctas {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    opacity: 0; animation: fadeUp 0.6s 0.8s ease forwards;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.85rem 2rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    text-decoration: none; border-radius: 4px;
+    transition: all 0.3s;
+    cursor: pointer; border: none;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: var(--bg);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,133,255,0.4); }
+  .btn-outline {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+  }
+  .btn-outline:hover { background: rgba(0,212,255,0.08); transform: translateY(-2px); }
+
+  .hero-stats {
+    display: flex; gap: 3rem; margin-top: 4rem;
+    opacity: 0; animation: fadeUp 0.6s 1s ease forwards;
+  }
+  .stat-item { text-align: left; }
+  .stat-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 2rem; font-weight: 700;
+    color: var(--accent); line-height: 1;
+  }
+  .stat-label { font-size: 0.75rem; color: var(--muted); margin-top: 0.25rem; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── SECTIONS ─── */
+  section { padding: 6rem 4rem; max-width: 1200px; margin: 0 auto; }
+  .section-header { margin-bottom: 3.5rem; }
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem; color: var(--accent3);
+    letter-spacing: 0.25em; text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+  .section-title {
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    font-weight: 700; line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  /* ─── DIVIDER ─── */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    max-width: 1200px; margin: 0 auto;
+  }
+
+  /* ─── SOBRE ─── */
+  .about-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start;
+  }
+  .about-text p { color: var(--muted); line-height: 1.9; font-size: 1.05rem; margin-bottom: 1.5rem; }
+  .about-text p strong { color: var(--text); }
+
+  .about-contacts { display: flex; flex-direction: column; gap: 1rem; }
+  .contact-card {
+    display: flex; align-items: center; gap: 1rem;
+    padding: 1rem 1.25rem;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+  .contact-card:hover { border-color: var(--accent); background: var(--bg3); transform: translateX(4px); }
+  .contact-icon {
+    width: 36px; height: 36px;
+    background: rgba(0,212,255,0.1);
+    border-radius: 8px;
+    display: grid; place-items: center;
+    font-size: 1rem;
+  }
+  .contact-info { flex: 1; }
+  .contact-type { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; font-family: 'JetBrains Mono', monospace; }
+  .contact-value { font-size: 0.9rem; color: var(--text); margin-top: 0.1rem; }
+
+  /* ─── SKILLS ─── */
+  #skills { background: transparent; }
+  .skills-wrapper { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+  .skill-group-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem; color: var(--accent);
+    text-transform: uppercase; letter-spacing: 0.15em;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .skill-bar-wrap { margin-bottom: 1rem; }
+  .skill-name {
+    display: flex; justify-content: space-between;
+    font-size: 0.85rem; margin-bottom: 0.4rem;
+    color: var(--text);
+  }
+  .skill-pct { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--accent); }
+  .bar-track {
+    height: 4px; background: var(--bg3); border-radius: 2px; overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 2px;
+    width: 0%;
+    transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .tags-cloud { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+  .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem; padding: 0.3rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--muted);
+    transition: all 0.2s;
+    cursor: default;
+  }
+  .tag:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,212,255,0.05); }
+
+  /* ─── EXPERIÊNCIA ─── */
+  .timeline { position: relative; padding-left: 2rem; }
+  .timeline::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--accent2), transparent);
+  }
+  .timeline-item { position: relative; margin-bottom: 3rem; }
+  .timeline-dot {
+    position: absolute; left: -2.4rem; top: 0.3rem;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 16px rgba(0,212,255,0.6);
+  }
+  .timeline-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem; color: var(--accent3);
+    text-transform: uppercase; letter-spacing: 0.15em;
+    margin-bottom: 0.4rem;
+  }
+  .timeline-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.2rem; }
+  .timeline-org { font-size: 0.9rem; color: var(--muted); margin-bottom: 1rem; }
+  .timeline-list { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+  .timeline-list li {
+    font-size: 0.9rem; color: var(--muted); padding-left: 1.25rem; position: relative;
+    line-height: 1.7;
+  }
+  .timeline-list li::before { content: '→'; position: absolute; left: 0; color: var(--accent); }
+
+  /* ─── PROJETOS ─── */
+  .projects-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+  .project-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .project-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .project-card:hover { border-color: rgba(0,212,255,0.3); transform: translateY(-4px); box-shadow: var(--glow); }
+  .project-card:hover::before { opacity: 1; }
+
+  .project-icon {
+    width: 48px; height: 48px;
+    background: rgba(0,212,255,0.08);
+    border-radius: 10px;
+    display: grid; place-items: center;
+    font-size: 1.4rem;
+    margin-bottom: 1.25rem;
+  }
+  .project-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.75rem; }
+  .project-desc { font-size: 0.875rem; color: var(--muted); line-height: 1.7; margin-bottom: 1.25rem; }
+  .project-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .ptag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem; padding: 0.2rem 0.6rem;
+    background: rgba(0,133,255,0.1);
+    border: 1px solid rgba(0,133,255,0.25);
+    border-radius: 3px;
+    color: var(--accent2);
+  }
+
+  /* ─── CERT ─── */
+  .cert-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
+  .cert-card {
+    display: flex; gap: 1rem; align-items: flex-start;
+    padding: 1.5rem;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    transition: all 0.3s;
+  }
+  .cert-card:hover { border-color: rgba(0,255,157,0.3); }
+  .cert-badge {
+    width: 44px; height: 44px; flex-shrink: 0;
+    background: rgba(0,255,157,0.08);
+    border-radius: 8px; display: grid; place-items: center;
+    font-size: 1.2rem;
+  }
+  .cert-name { font-size: 0.9rem; font-weight: 600; margin-bottom: 0.25rem; }
+  .cert-issuer { font-size: 0.78rem; color: var(--muted); }
+  .cert-year {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem; color: var(--accent3); margin-top: 0.25rem;
+  }
+
+  /* ─── EXTRACURRICULAR ─── */
+  .extra-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem 2.5rem;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start;
+  }
+  .extra-header .badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem; color: var(--accent3);
+    background: rgba(0,255,157,0.08);
+    border: 1px solid rgba(0,255,157,0.2);
+    border-radius: 3px; padding: 0.25rem 0.75rem;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    margin-bottom: 0.75rem;
+  }
+  .extra-header h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.25rem; }
+  .extra-header p { font-size: 0.85rem; color: var(--muted); }
+  .extra-list { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+  .extra-list li { font-size: 0.85rem; color: var(--muted); padding-left: 1.25rem; position: relative; line-height: 1.6; }
+  .extra-list li::before { content: '◆'; position: absolute; left: 0; color: var(--accent3); font-size: 0.5rem; top: 0.45rem; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    text-align: center; padding: 3rem 2rem;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  /* ─── REVEAL ANIMATION ─── */
+  .reveal {
+    opacity: 0; transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    section { padding: 4rem 1.5rem; }
+    #hero { padding: 7rem 1.5rem 3rem; }
+    .about-grid, .skills-wrapper, .projects-grid, .cert-grid { grid-template-columns: 1fr; }
+    .extra-card { grid-template-columns: 1fr; }
+    .hero-stats { gap: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">M<span>S</span>.</div>
+  <ul class="nav-links">
+    <li><a href="#sobre">Sobre</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#experiencia">Experiência</a></li>
+    <li><a href="#projetos">Projetos</a></li>
+    <li><a href="#certificacoes">Certs</a></li>
+    <li><a href="#contato">Contato</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-blob"></div>
+  <div class="hero-content">
+    <p class="hero-tag">analista_de_dados --junior --estagio</p>
+    <h1 class="hero-name">
+      <span class="first">Miguel<br></span>
+      <span class="last">Santiago</span>
+    </h1>
+    <p class="hero-role">
+      Transformando dados em <strong>decisões inteligentes</strong> com Python, SQL e pipelines de dados
+    </p>
+    <div class="hero-ctas">
+      <a href="mailto:miguelsantiagodesouza@gmail.com" class="btn btn-primary">Entrar em contato</a>
+      <a href="https://www.linkedin.com/in/miguel-santiago-0b2a1621b/" target="_blank" class="btn btn-outline">LinkedIn</a>
+      <a href="https://github.com/MiguelSantiago777" target="_blank" class="btn btn-outline">GitHub</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">2+</div>
+        <div class="stat-label">Anos de experiência</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">2</div>
+        <div class="stat-label">Projetos práticos</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">6º</div>
+        <div class="stat-label">Período — Ciência da Computação</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- SOBRE -->
+<section id="sobre">
+  <div class="section-header reveal">
+    <p class="section-label">// 01. sobre_mim</p>
+    <h2 class="section-title">Quem sou eu</h2>
+  </div>
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <p>Estudante de <strong>Ciência da Computação</strong> no 6º período na Universidade Veiga de Almeida (UVA), com experiência prática em análise de dados e automação de processos.</p>
+      <p>Atuo no desenvolvimento de <strong>pipelines de dados</strong>, integração via APIs REST e análise exploratória utilizando Python e SQL. Tenho foco em geração de insights, otimização de processos e suporte à tomada de decisão em ambientes data-driven.</p>
+      <p>Busco oportunidade como <strong>Analista de Dados Júnior</strong> para aplicar e expandir minhas habilidades em projetos de impacto. Fluente em inglês para leitura, escrita e conversação profissional.</p>
+    </div>
+    <div class="about-contacts reveal">
+      <a href="tel:+5521993343157" class="contact-card">
+        <div class="contact-icon">📱</div>
+        <div class="contact-info">
+          <div class="contact-type">Telefone</div>
+          <div class="contact-value">(21) 99334-3157</div>
+        </div>
+      </a>
+      <a href="mailto:miguelsantiagodesouza@gmail.com" class="contact-card">
+        <div class="contact-icon">✉️</div>
+        <div class="contact-info">
+          <div class="contact-type">E-mail</div>
+          <div class="contact-value">miguelsantiagodesouza@gmail.com</div>
+        </div>
+      </a>
+      <a href="https://www.linkedin.com/in/miguel-santiago-0b2a1621b/" target="_blank" class="contact-card">
+        <div class="contact-icon">💼</div>
+        <div class="contact-info">
+          <div class="contact-type">LinkedIn</div>
+          <div class="contact-value">miguel-santiago-0b2a1621b</div>
+        </div>
+      </a>
+      <a href="https://github.com/MiguelSantiago777" target="_blank" class="contact-card">
+        <div class="contact-icon">⌨️</div>
+        <div class="contact-info">
+          <div class="contact-type">GitHub</div>
+          <div class="contact-value">MiguelSantiago777</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-header reveal">
+    <p class="section-label">// 02. habilidades</p>
+    <h2 class="section-title">Stack técnico</h2>
+  </div>
+  <div class="skills-wrapper">
+    <div class="reveal">
+      <p class="skill-group-title">// linguagens & análise</p>
+      <div class="skill-bar-wrap">
+        <div class="skill-name">Python <span class="skill-pct">90%</span></div>
+        <div class="bar-track"><div class="bar-fill" data-pct="90"></div></div>
+      </div>
+      <div class="skill-bar-wrap">
+        <div class="skill-name">SQL <span class="skill-pct">80%</span></div>
+        <div class="bar-track"><div class="bar-fill" data-pct="80"></div></div>
+      </div>
+      <div class="skill-bar-wrap">
+        <div class="skill-name">Pandas / NumPy <span class="skill-pct">85%</span></div>
+        <div class="bar-track"><div class="bar-fill" data-pct="85"></div></div>
+      </div>
+      <div class="skill-bar-wrap">
+        <div class="skill-name">EDA <span class="skill-pct">82%</span></div>
+        <div class="bar-track"><div class="bar-fill" data-pct="82"></div></div>
+      </div>
+      <div class="skill-bar-wrap">
+        <div class="skill-name">Power BI / Excel <span class="skill-pct">70%</span></div>
+        <div class="bar-track"><div class="bar-fill" data-pct="70"></div></div>
+      </div>
+    </div>
+    <div class="reveal">
+      <p class="skill-group-title">// engenharia & infraestrutura</p>
+      <div class="skill-bar-wrap">
+        <div class="skill-name">ETL / Pipelines <span class="skill-pct">78%</span></div>
+        <div class="bar-track"><div class="bar-fill" data-pct="78"></div></div>
+      </div>
+      <div class="skill-bar-wrap">
+        <div class="skill-name">APIs REST <span class="skill-pct">80%</span></div>
+        <div class="bar-track"><div class="bar-fill" data-pct="80"></div></div>
+      </div>
+      <div class="skill-bar-wrap">
+        <div class="skill-name">PostgreSQL / MySQL <span class="skill-pct">72%</span></div>
+        <div class="bar-track"><div class="bar-fill" data-pct="72"></div></div>
+      </div>
+      <div class="skill-bar-wrap">
+        <div class="skill-name">Git / Versionamento <span class="skill-pct">80%</span></div>
+        <div class="bar-track"><div class="bar-fill" data-pct="80"></div></div>
+      </div>
+      <div class="skill-bar-wrap">
+        <div class="skill-name">LGPD / Governança <span class="skill-pct">65%</span></div>
+        <div class="bar-track"><div class="bar-fill" data-pct="65"></div></div>
+      </div>
+
+      <p class="skill-group-title" style="margin-top:2rem">// ferramentas & outros</p>
+      <div class="tags-cloud">
+        <span class="tag">Web Scraping</span>
+        <span class="tag">Automação</span>
+        <span class="tag">Séries Temporais</span>
+        <span class="tag">Machine Learning</span>
+        <span class="tag">Excel Avançado</span>
+        <span class="tag">Python Avançado</span>
+        <span class="tag">Data Storytelling</span>
+        <span class="tag">Robótica</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- EXPERIÊNCIA -->
+<section id="experiencia">
+  <div class="section-header reveal">
+    <p class="section-label">// 03. experiencia</p>
+    <h2 class="section-title">Trajetória profissional</h2>
+  </div>
+  <div class="timeline">
+    <div class="timeline-item reveal">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">2024 — Atualmente</div>
+      <div class="timeline-title">Estagiário em Dados</div>
+      <div class="timeline-org">Tinc Technology</div>
+      <ul class="timeline-list">
+        <li>Desenvolvimento de automações em Python para processamento de dados, reduzindo tempo operacional em tarefas manuais e aumentando eficiência dos fluxos internos.</li>
+        <li>Criação de rotinas para coleta, tratamento e processamento de dados, incluindo consumo de APIs REST.</li>
+        <li>Apoio na construção de soluções para análise e organização de informações, otimizando fluxos internos.</li>
+        <li>Versionamento de código e colaboração em equipe, seguindo boas práticas de desenvolvimento e governança de dados.</li>
+      </ul>
+    </div>
+    <div class="timeline-item reveal">
+      <div class="timeline-dot" style="background: var(--accent3); box-shadow: 0 0 16px rgba(0,255,157,0.5);"></div>
+      <div class="timeline-date">2023 — Jun 2027</div>
+      <div class="timeline-title">Bacharelado em Ciência da Computação</div>
+      <div class="timeline-org">Universidade Veiga de Almeida (UVA) — 6º Período</div>
+      <ul class="timeline-list">
+        <li>Formação sólida em algoritmos, estruturas de dados, banco de dados e sistemas.</li>
+        <li>Participação ativa na Equipe de Robótica Redbone com desenvolvimento de soluções embarcadas.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PROJETOS -->
+<section id="projetos">
+  <div class="section-header reveal">
+    <p class="section-label">// 04. projetos</p>
+    <h2 class="section-title">O que já construí</h2>
+  </div>
+  <div class="projects-grid">
+    <div class="project-card reveal">
+      <div class="project-icon">🔍</div>
+      <div class="project-title">Data Scraper de Leilões</div>
+      <p class="project-desc">
+        Web scraper desenvolvido em Python para coleta automática de dados de sites de leilões. Inclui tratamento, padronização e organização das informações coletadas, com exportação para planilhas Excel para análise posterior.
+      </p>
+      <div class="project-tags">
+        <span class="ptag">Python</span>
+        <span class="ptag">Web Scraping</span>
+        <span class="ptag">Pandas</span>
+        <span class="ptag">Excel</span>
+        <span class="ptag">Automação</span>
+      </div>
+    </div>
+    <div class="project-card reveal">
+      <div class="project-icon">📊</div>
+      <div class="project-title">Sistema de Monitoramento de Preços</div>
+      <p class="project-desc">
+        Sistema automatizado para coleta, armazenamento e análise de preços em e-commerces. Pipeline de dados com scraping periódico, persistência em banco de dados, análise de séries temporais e detecção de anomalias como falsas promoções.
+      </p>
+      <div class="project-tags">
+        <span class="ptag">Python</span>
+        <span class="ptag">SQL</span>
+        <span class="ptag">Séries Temporais</span>
+        <span class="ptag">Detecção de Anomalias</span>
+        <span class="ptag">ETL</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CERTIFICAÇÕES -->
+<section id="certificacoes">
+  <div class="section-header reveal">
+    <p class="section-label">// 05. certificacoes</p>
+    <h2 class="section-title">Formação complementar</h2>
+  </div>
+  <div class="cert-grid">
+    <div class="cert-card reveal">
+      <div class="cert-badge">🎓</div>
+      <div>
+        <div class="cert-name">Formação Cientista de Dados</div>
+        <div class="cert-issuer">Udemy — Fundamentos, EDA, Python, SQL, Estatística e Intro a ML</div>
+        <div class="cert-year">2026</div>
+      </div>
+    </div>
+    <div class="cert-card reveal">
+      <div class="cert-badge">🐍</div>
+      <div>
+        <div class="cert-name">Python 3 — do Básico ao Avançado</div>
+        <div class="cert-issuer">Udemy — Lógica, automação, bibliotecas e projetos práticos</div>
+        <div class="cert-year">Concluído</div>
+      </div>
+    </div>
+    <div class="cert-card reveal">
+      <div class="cert-badge">🤖</div>
+      <div>
+        <div class="cert-name">Equipe de Robótica Redbone</div>
+        <div class="cert-issuer">Universidade Veiga de Almeida — Competições nacionais</div>
+        <div class="cert-year">2024 — Atualmente</div>
+      </div>
+    </div>
+    <div class="cert-card reveal">
+      <div class="cert-badge">🌐</div>
+      <div>
+        <div class="cert-name">Inglês Fluente</div>
+        <div class="cert-issuer">Leitura, escrita e conversação profissional</div>
+        <div class="cert-year">Avançado</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CONTATO FOOTER CTA -->
+<section id="contato" style="text-align:center; padding-top: 5rem; padding-bottom: 5rem;">
+  <div class="reveal">
+    <p class="section-label" style="text-align:center">// 06. contato</p>
+    <h2 class="section-title" style="font-size: clamp(2rem, 4vw, 3.5rem); margin-bottom: 1rem;">Vamos conversar?</h2>
+    <p style="color: var(--muted); font-size: 1rem; max-width: 500px; margin: 0 auto 2.5rem;">
+      Estou aberto a oportunidades de estágio e posições júnior em análise de dados. Entre em contato!
+    </p>
+    <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+      <a href="mailto:miguelsantiagodesouza@gmail.com" class="btn btn-primary">miguelsantiagodesouza@gmail.com</a>
+      <a href="https://www.linkedin.com/in/miguel-santiago-0b2a1621b/" target="_blank" class="btn btn-outline">Ver LinkedIn</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>Desenvolvido com 💙 · <a href="https://github.com/MiguelSantiago777">@MiguelSantiago777</a> · Miguel Santiago © 2025</p>
+</footer>
+
+<script>
+  // ─── REVEAL ON SCROLL ───
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        e.target.style.transitionDelay = `${(i % 3) * 0.1}s`;
+        e.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // ─── SKILL BARS ───
+  const barObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.querySelectorAll('.bar-fill').forEach(bar => {
+          bar.style.width = bar.dataset.pct + '%';
+        });
+      }
+    });
+  }, { threshold: 0.3 });
+
+  document.querySelectorAll('.skills-wrapper > div').forEach(el => barObserver.observe(el));
+
+  // ─── TYPING EFFECT ───
+  const tag = document.querySelector('.hero-tag');
+  const text = tag.textContent;
+  tag.textContent = '';
+  let i = 0;
+  const type = () => {
+    if (i < text.length) {
+      tag.textContent += text[i++];
+      setTimeout(type, 40);
+    }
+  };
+  setTimeout(type, 800);
+</script>
+</body>
+</html>
